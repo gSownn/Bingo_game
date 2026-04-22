@@ -40,6 +40,9 @@ def main():
     }
 
     current_scene = "menu"
+
+    # Phát nhạc nền menu ban đầu
+    game_manager.audio.play_bgm("assets/menu_bgm.mp3")
     running = True
 
     while running:
@@ -50,24 +53,30 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
 
-            next_scene = None
+            # GỌI SỰ KIỆN - Truyền game_manager cho tất cả các scene
             if current_scene == "menu":
-                next_scene = scene_obj.handle_event(event)
-            elif current_scene == "difficulty":
-                next_scene = scene_obj.handle_event(event, game_manager)
-            elif current_scene == "dice":
-                next_scene = scene_obj.handle_event(event, game_manager)
-            elif current_scene == "game":
-                next_scene = scene_obj.handle_event(event, game_manager)
-            elif current_scene == "victory":
+                next_scene = scene_obj.handle_event(event, game_manager)  # Đã thêm game_manager
+            else:
                 next_scene = scene_obj.handle_event(event, game_manager)
 
+            # CHUYỂN SCENE VÀ ĐỔI NHẠC
             if next_scene is not None:
                 current_scene = next_scene
                 scene_obj = scenes[current_scene]
-                if current_scene == "dice":
+
+                # Logic đổi nhạc nền / reset tùy scene
+                if current_scene == "menu":
+                    game_manager.audio.play_bgm("assets/menu_bgm.mp3")
+                elif current_scene == "game":
+                    game_manager.audio.play_bgm("assets/game_bgm.mp3")
+                elif current_scene == "victory":
+                    game_manager.audio.stop_bgm()
+                    game_manager.audio.play_sfx("win")
+                elif current_scene == "dice":
+                    game_manager.audio.stop_bgm()
                     scene_obj.reset()
 
+        # UPDATE LOGIC
         next_scene = None
         if current_scene == "menu":
             scene_obj.update(dt)
@@ -80,12 +89,16 @@ def main():
         elif current_scene == "victory":
             scene_obj.update(dt)
 
-        if next_scene is not None:
+        if next_scene is not None:  # Nếu logic update yêu cầu chuyển scene (ví dụ AI thắng)
             current_scene = next_scene
             scene_obj = scenes[current_scene]
+            if current_scene == "victory":
+                game_manager.audio.stop_bgm()
+                game_manager.audio.play_sfx("win")
 
+        # RENDER GIAO DIỆN
         if current_scene == "menu":
-            scene_obj.draw(screen)
+            scene_obj.draw(screen, game_manager)  # Đã thêm game_manager để nút lấy trạng thái audio
         elif current_scene == "difficulty":
             scene_obj.draw(screen)
         elif current_scene == "dice":

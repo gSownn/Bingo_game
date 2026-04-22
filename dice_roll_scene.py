@@ -85,9 +85,11 @@ class DiceRollScene:
     def handle_event(self, event, game_manager):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if not self.rolling and not self.done and self.roll_button.is_clicked(event):
+                game_manager.audio.play_sfx("dice")  # <--- ÂM THANH XÚC XẮC
                 self.start_roll()
 
             elif self.done and self.continue_button.is_clicked(event):
+                game_manager.audio.play_sfx("click") # <--- ÂM THANH CLICK
                 if game_manager.current_turn == "ai":
                     game_manager.ai_wait_until = pygame.time.get_ticks() + 450
                 return "game"

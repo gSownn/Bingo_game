@@ -2,10 +2,12 @@ import pygame
 from board import Board
 from ai import AIPlayer
 from settings import ROWS, COLS, WIN_LINES_REQUIRED
+from audio_manager import AudioManager
 
 
 class GameManager:
     def __init__(self):
+        self.audio = AudioManager()
         self.player_board = None
         self.ai_board = None
         self.ai_player = None
@@ -97,6 +99,7 @@ class GameManager:
         return "continue"
 
     def apply_called_number(self, number):
+        self.audio.play_sfx("mark")
         self.called_numbers.add(number)
         self.history.append(number)
         now = pygame.time.get_ticks()
